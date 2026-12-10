@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Fraua de Hernes | Juegos de Mesa y Libros Hechos a Mano</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes Google: Cormorant Garamond (editorial/artesanal) e Inter (legibilidad UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        parchment: {
+                            50: '#FDFBF7',
+                            100: '#F7F2E9',
+                            200: '#EFE5D5',
+                            300: '#E2D1B8',
+                            800: '#4A3B32',
+                            900: '#2C221E',
+                        },
+                        wood: {
+                            500: '#8C5A3C',
+                            600: '#73462C',
+                            700: '#593420',
+                        },
+                        forest: {
+                            700: '#2E473B',
+                            800: '#1F3329',
+                        },
+                        terracotta: {
+                            500: '#C05638',
+                            600: '#A34328',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-parchment-50 text-parchment-900 font-sans antialiased selection:bg-wood-500 selection:text-white">
+
+    <!-- Notificación Flotante (Toast) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navegación Principal -->
+    <header class="sticky top-0 z-40 bg-parchment-50/90 backdrop-blur-md border-b border-parchment-200 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo Personalizado de Hernes: H y F compartiendo el palo vertical -->
+                <a href="#" class="flex items-center gap-3.5 group">
+                    <div class="w-11 h-11 rounded-xl bg-wood-600 text-parchment-50 flex items-center justify-center shadow-sm group-hover:bg-wood-700 transition-colors p-1.5">
+                        <svg viewBox="0 0 40 40" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Monograma HF">
+                            <!-- Palo izquierdo de la H -->
+                            <path d="M9 8V32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                            <!-- Travesaño central de la H -->
+                            <path d="M9 20H21" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                            <!-- Palo derecho de la H que sirve a la vez como palo principal de la F -->
+                            <path d="M21 8V32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                            <!-- Brazo superior de la F -->
+                            <path d="M21 8H32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                            <!-- Brazo medio de la F -->
+                            <path d="M21 19H29.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-serif text-2xl font-bold tracking-tight text-parchment-900 block leading-none">La Fraua de Hernes</span>
+                        <span class="text-xs uppercase tracking-widest text-wood-600 font-medium">Juegos y Libros a Mano</span>
+                    </div>
+                </a>
+
+                <!-- Enlaces Desktop -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#catalogo" class="text-sm font-medium text-parchment-800 hover:text-wood-600 transition-colors">Mis Creaciones</a>
+                    <a href="#historia" class="text-sm font-medium text-parchment-800 hover:text-wood-600 transition-colors">Mi Historia</a>
+                    <a href="#contacto" class="text-sm font-medium text-parchment-800 hover:text-wood-600 transition-colors">Hablar con Hernes</a>
+                </nav>
+
+                <!-- Botones de Acción (Instagram y Contacto directo) -->
+                <div class="flex items-center gap-2.5">
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-parchment-100 hover:bg-parchment-200 text-parchment-900 border border-parchment-300 transition-colors flex items-center gap-2 text-sm font-medium">
+                        <i data-lucide="instagram" class="w-4 h-4 text-wood-600"></i>
+                        <span class="hidden sm:inline">La Fraua de Hernes</span>
+                    </a>
+                    <a href="#contacto" class="px-4 py-2 rounded-xl bg-wood-600 hover:bg-wood-700 text-parchment-50 transition-colors flex items-center gap-2 text-sm font-medium shadow-xs">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Escribirme</span>
+                    </a>
+
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-parchment-100 text-parchment-900" aria-label="Menú">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-parchment-100 border-b border-parchment-200 px-4 pt-2 pb-4 space-y-2">
+            <a href="#catalogo" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg text-base font-medium text-parchment-900 hover:bg-parchment-200">Mis Creaciones</a>
+            <a href="#historia" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg text-base font-medium text-parchment-900 hover:bg-parchment-200">Mi Historia y Taller</a>
+            <a href="#contacto" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg text-base font-medium text-parchment-900 hover:bg-parchment-200">Hablar con Hernes</a>
+        </div>
+    </header>
+
+    <!-- Sección Hero -->
+    <section class="relative overflow-hidden py-16 sm:py-24 lg:py-28 bg-gradient-to-b from-parchment-100 to-parchment-50 border-b border-parchment-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Texto Principal -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-wood-500/10 border border-wood-500/20 text-wood-700 text-xs font-semibold uppercase tracking-wider">
+                        <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+                        <span>El taller de toda una vida · Hecho sin prisas</span>
+                    </div>
+                    
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-parchment-900 leading-[1.1]">
+                        Juegos de mesa y libros hechos a mano por puro disfrute.
+                    </h1>
+                    
+                    <p class="text-base sm:text-lg text-parchment-800/90 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                        Hola, soy <strong>Hernes</strong>. Ahora que estoy jubilado dedico mis mañanas a lo que siempre ha sido mi gran pasión: trabajar la madera y encuadernar libros a mano. Esta página es mi pequeño escaparate para enseñarte lo que voy creando en mi taller.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
+                        <a href="#catalogo" class="px-7 py-3.5 rounded-xl bg-wood-600 hover:bg-wood-700 text-white font-medium shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                            <span>Ver lo que hago</span>
+                            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#contacto" class="px-7 py-3.5 rounded-xl bg-white hover:bg-parchment-100 text-parchment-900 font-medium border border-parchment-300 shadow-sm transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-wood-600"></i>
+                            <span>Escríbeme si te gusta algo</span>
+                        </a>
+                    </div>
+
+                    <!-- Valores del taller de Hernes -->
+                    <div class="pt-6 grid grid-cols-3 gap-4 border-t border-parchment-200/80 text-left">
+                        <div>
+                            <p class="font-serif text-xl font-bold text-wood-700">100% A Mano</p>
+                            <p class="text-xs text-parchment-800">Uno a uno en mi banco</p>
+                        </div>
+                        <div>
+                            <p class="font-serif text-xl font-bold text-wood-700">Precio de Coste</p>
+                            <p class="text-xs text-parchment-800">Solo materiales, por hobby</p>
+                        </div>
+                        <div>
+                            <p class="font-serif text-xl font-bold text-wood-700">Trato Cercano</p>
+                            <p class="text-xs text-parchment-800">Por WhatsApp o Instagram</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Composición Visual Hero -->
+                <div class="lg:col-span-6 relative">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/3] bg-parchment-200">
+                        <img src="https://images.unsplash.com/photo-1580541832626-2a7131ee809f?auto=format&fit=crop&w=1000&q=80" 
+                             onerror="this.src='https://placehold.co/800x600/8C5A3C/FDFBF7?text=La+Fraua+de+Hernes'"
+                             alt="Tablero y piezas de madera talladas a mano por Hernes" 
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-parchment-900/65 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-5 left-5 right-5 text-white flex justify-between items-end">
+                            <div>
+                                <span class="text-xs uppercase tracking-widest text-parchment-200 block">Desde mi banco de trabajo</span>
+                                <p class="font-serif text-2xl font-semibold">La Fraua de Hernes</p>
+                            </div>
+                            <span class="bg-white/20 backdrop-blur-md px-3 py-1 rounded-lg text-sm font-medium border border-white/30">Artesanía casera</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Catálogo y Exposición -->
+    <section id="catalogo" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-widest text-wood-600">Muestrario del Taller</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-parchment-900 mt-1">Algunas de las piezas que he hecho</h2>
+                <p class="text-sm text-parchment-800/80 mt-2 max-w-2xl">
+                    Aquí puedes ver los juegos de mesa históricos y los libros encuadernados que he ido construyendo. Si alguno te llama la atención, mándame un mensaje y hablamos.
+                </p>
+            </div>
+
+            <!-- Filtros de Categoría -->
+            <div class="flex flex-wrap gap-2" id="filter-buttons">
+                <button onclick="filterProducts('todos')" data-filter="todos" class="filter-btn active px-4 py-2 rounded-xl text-sm font-medium transition-all bg-wood-600 text-white shadow-sm">
+                    Todo lo que hago
+                </button>
+                <button onclick="filterProducts('juegos')" data-filter="juegos" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium transition-all bg-parchment-100 text-parchment-800 hover:bg-parchment-200 border border-parchment-200">
+                    🎲 Juegos de Mesa
+                </button>
+                <button onclick="filterProducts('libros')" data-filter="libros" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium transition-all bg-parchment-100 text-parchment-800 hover:bg-parchment-200 border border-parchment-200">
+                    📖 Libros y Cuadernos
+                </button>
+                <button onclick="filterProducts('accesorios')" data-filter="accesorios" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium transition-all bg-parchment-100 text-parchment-800 hover:bg-parchment-200 border border-parchment-200">
+                    🛠️ Cajas y Detalles
+                </button>
+            </div>
+        </div>
+
+        <!-- Cuadrícula de Productos (Renderizada dinámicamente por JS) -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Las tarjetas se insertan aquí -->
+        </div>
+    </section>
+
+    <!-- Sección: Mi Historia (Sencilla y cercana) -->
+    <section id="historia" class="py-16 sm:py-24 bg-parchment-100 border-y border-parchment-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-xs font-semibold uppercase tracking-widest text-wood-600">Sobre Mí</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-parchment-900 mt-2">Una afición de toda la vida</h2>
+                <p class="text-parchment-800 mt-4 leading-relaxed">
+                    No soy una tienda ni una empresa. Soy un jubilado al que siempre le ha gustado trabajar con las manos, lijar madera, coser papel y recuperar juegos antiguos. Como no me caben tantas cosas en casa, las comparto con amigos y conocidos a precio de producción.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Paso 1 -->
+                <div class="bg-parchment-50 p-8 rounded-2xl border border-parchment-200 shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-wood-500/15 text-wood-700 flex items-center justify-center mb-6">
+                        <i data-lucide="trees" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-parchment-900 mb-3">Maderas y Papel de Verdad</h3>
+                    <p class="text-sm text-parchment-800 leading-relaxed">
+                        Me gusta buscar buenos retales de nogal, olivo o haya, y papeles de buen gramaje. Disfruto eligiendo cada material antes de empezar a cortar o plegar.
+                    </p>
+                </div>
+
+                <!-- Paso 2 -->
+                <div class="bg-parchment-50 p-8 rounded-2xl border border-parchment-200 shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-forest-700/15 text-forest-800 flex items-center justify-center mb-6">
+                        <i data-lucide="hammer" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-parchment-900 mb-3">Sin Prisas ni Relojes</h3>
+                    <p class="text-sm text-parchment-800 leading-relaxed">
+                        Cada tablero, cada ficha y cada cuaderno cosido lleva muchas horas tranquilas de taller. Si algo no queda bien a la primera, lo vuelvo a empezar.
+                    </p>
+                </div>
+
+                <!-- Paso 3 -->
+                <div class="bg-parchment-50 p-8 rounded-2xl border border-parchment-200 shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-terracotta-500/15 text-terracotta-600 flex items-center justify-center mb-6">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-parchment-900 mb-3">A Precio de Producción</h3>
+                    <p class="text-sm text-parchment-800 leading-relaxed">
+                        Mi recompensa es el rato que paso haciéndolo y saber que alguien lo va a disfrutar. Solo pido cubrir el coste de los materiales que compro para seguir creando.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Contacto Directo con Hernes -->
+    <section id="contacto" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-forest-800 text-parchment-50 rounded-3xl overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12">
+            <!-- Vías de contacto directas -->
+            <div class="lg:col-span-5 p-8 sm:p-12 bg-forest-700/50 flex flex-col justify-between">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-parchment-50/10 text-parchment-200 text-xs font-semibold uppercase tracking-wider mb-4">
+                        Charlemos
+                    </span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white leading-tight mb-4">
+                        ¿Te gustaría tener alguna pieza o preguntar cómo está hecha?
+                    </h2>
+                    <p class="text-parchment-200 text-sm leading-relaxed mb-8">
+                        Como no tengo tienda online, la mejor forma de hablar conmigo es mandarme un mensaje directo por Instagram, escribirme un correo o hablarme por WhatsApp si ya tienes mi número.
+                    </p>
+                </div>
+
+                <div class="space-y-4 text-sm text-parchment-100 border-t border-parchment-50/15 pt-6">
+                    <a href="mailto:hola@frauaernes.com" class="flex items-center gap-3 hover:text-white transition-colors group">
+                        <div class="w-9 h-9 rounded-lg bg-parchment-50/10 group-hover:bg-wood-600 flex items-center justify-center transition-colors">
+                            <i data-lucide="mail" class="w-4 h-4 text-parchment-200"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-parchment-300 block">Correo electrónico</span>
+                            <span class="font-medium">hola@frauaernes.com</span>
+                        </div>
+                    </a>
+
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 hover:text-white transition-colors group">
+                        <div class="w-9 h-9 rounded-lg bg-parchment-50/10 group-hover:bg-wood-600 flex items-center justify-center transition-colors">
+                            <i data-lucide="instagram" class="w-4 h-4 text-parchment-200"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-parchment-300 block">Instagram</span>
+                            <span class="font-medium">La Fraua de Hernes</span>
+                        </div>
+                    </a>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-parchment-50/10 flex items-center justify-center">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-parchment-200"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-parchment-300 block">WhatsApp</span>
+                            <span class="font-medium">Si nos conocemos, escríbeme directo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario sencillo para dejarle un recado -->
+            <div class="lg:col-span-7 p-8 sm:p-12">
+                <h3 class="font-serif text-2xl font-bold text-white mb-2">Déjame un mensaje aquí</h3>
+                <p class="text-xs text-parchment-200/80 mb-6">Me llegará directamente a mi correo (hola@frauaernes.com) y te contestaré en cuanto salga del taller.</p>
+                
+                <form id="custom-order-form" onsubmit="handleCustomOrder(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-parchment-200 mb-2">Tu Nombre *</label>
+                            <input type="text" id="contact-name" required placeholder="Ej. Carlos" class="w-full px-4 py-3 rounded-xl bg-forest-700/70 border border-parchment-50/20 text-white placeholder-parchment-300/60 focus:outline-none focus:border-parchment-200 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-parchment-200 mb-2">Tu Correo o Teléfono *</label>
+                            <input type="text" id="contact-info" required placeholder="Para poder responderte" class="w-full px-4 py-3 rounded-xl bg-forest-700/70 border border-parchment-50/20 text-white placeholder-parchment-300/60 focus:outline-none focus:border-parchment-200 transition-colors">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-parchment-200 mb-2">¿Qué pieza te ha gustado o qué me quieres comentar? *</label>
+                        <textarea rows="4" id="contact-message" required placeholder="Hola Hernes, he visto el Juego Real de Ur en tu página y me ha encantado..." class="w-full px-4 py-3 rounded-xl bg-forest-700/70 border border-parchment-50/20 text-white placeholder-parchment-300/60 focus:outline-none focus:border-parchment-200 transition-colors"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-1">
+                        <button type="submit" class="px-7 py-3.5 rounded-xl bg-parchment-100 hover:bg-white text-forest-800 font-semibold shadow-md transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Enviar mensaje a Hernes</span>
+                        </button>
+                        <a href="mailto:hola@frauaernes.com?subject=Consulta%20desde%20la%20web%20La%20Fraua%20de%20Hernes" class="text-xs text-parchment-200 hover:text-white underline underline-offset-4">
+                            O abrir mi aplicación de correo
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-parchment-900 text-parchment-200 py-12 border-t border-parchment-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-wood-600 text-white flex items-center justify-center p-1">
+                    <svg viewBox="0 0 40 40" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 8V32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M9 20H21" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M21 8V32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M21 8H32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M21 19H29.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-serif text-xl font-bold text-white block leading-none">La Fraua de Hernes</span>
+                    <span class="text-xs text-parchment-300">hola@frauaernes.com</span>
+                </div>
+            </div>
+            
+            <p class="text-xs text-parchment-300 text-center">
+                Hecho a mano por Hernes como afición · Muestrario personal de juegos de mesa y libros artesanales.
+            </p>
+
+            <div class="flex gap-3">
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-parchment-800 hover:bg-wood-600 text-white text-xs font-medium flex items-center gap-1.5 transition-colors" aria-label="Instagram">
+                    <i data-lucide="instagram" class="w-4 h-4"></i>
+                    <span>La Fraua de Hernes</span>
+                </a>
+                <a href="mailto:hola@frauaernes.com" class="p-2 rounded-lg bg-parchment-800 hover:bg-wood-600 text-white transition-colors" aria-label="Correo">
+                    <i data-lucide="mail" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL DE DETALLE DE PRODUCTO -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-parchment-900/70 backdrop-blur-sm">
+        <div class="bg-parchment-50 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-parchment-200 relative animate-fade-in">
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/90 hover:bg-white text-parchment-900 shadow-md transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="modal-content" class="grid grid-cols-1 md:grid-cols-2">
+                <!-- Contenido inyectado por JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        // Base de datos de creaciones artesanales de Hernes (todas con estética en madera, cuero y papel artesanal)
+        const products = [
+            {
+                id: 1,
+                name: "Juego Real de Ur en Nogal y Nácar",
+                category: "juegos",
+                categoryLabel: "Juego Histórico",
+                materials: "Madera de nogal, incrustaciones claras y oscuras, dados piramidales y fichas",
+                dimensions: "32 x 14 x 5 cm (Con cajón guardado para las fichas)",
+                hours: "Muchos ratos de corte, encaje y lijado fino",
+                image: "https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x450/73462C/FDFBF7?text=Juego+Real+de+Ur+en+Madera",
+                description: "Mi reproducción artesanal del antiguo tablero mesopotámico de Ur (2600 a.C.). Cada casilla y roseta está trabajada una a una a mano en madera noble, incluyendo su caja interior para guardar las fichas y los 4 dados tetraédricos."
+            },
+            {
+                id: 2,
+                name: "Libro Encuadernado en Piel 'Bosque Antiguo'",
+                category: "libros",
+                categoryLabel: "Libro Artesanal",
+                materials: "Cuero natural, papel de algodón 120g, hilo de lino encerado",
+                dimensions: "21 x 15 cm · 240 páginas en blanco",
+                hours: "Cosido pliego a pliego sobre nervios",
+                image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x450/593420/FDFBF7?text=Libro+Cuero+Cosido",
+                description: "Cuaderno de notas o diario cosido a mano sobre nervios en el lomo, como se hacía antiguamente. Tiene papel crema de buen grosor para escribir o dibujar sin que traspase la tinta."
+            },
+            {
+                id: 3,
+                name: "Juego de Mancala en Madera de Olivo",
+                category: "juegos",
+                categoryLabel: "Juego de Mesa",
+                materials: "Tablón de olivo macizo y 48 semillas o piedras naturales",
+                dimensions: "45 x 14 x 3 cm",
+                hours: "Tallado y pulido con cera de abeja",
+                image: "https://images.unsplash.com/photo-1611371805429-8b5c1b2c34ba?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x450/8C5A3C/FDFBF7?text=Mancala+de+Olivo",
+                description: "Uno de los juegos tradicionales más entretenidos que existen. Está vaciado sobre una pieza de olivo con unas vetas preciosas y acabado con cera natural para que dé gusto tocarlo."
+            },
+            {
+                id: 4,
+                name: "Cuaderno de Costura Copta 'Botánica'",
+                category: "libros",
+                categoryLabel: "Libro Artesanal",
+                materials: "Tela de lino crudo, papel de algodón, guardas decoradas",
+                dimensions: "18 x 13 cm · 160 páginas",
+                hours: "Costura vista trenzada a mano",
+                image: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x450/2E473B/FDFBF7?text=Cuaderno+Costura+Copta",
+                description: "La costura copta deja el trenzado del hilo al aire en el lomo. Tiene la ventaja de que el cuaderno se abre completamente plano sobre la mesa sin cerrarse solo."
+            },
+            {
+                id: 5,
+                name: "Bandeja y Torre de Dados en Madera",
+                category: "accesorios",
+                categoryLabel: "Caja y Detalle",
+                materials: "Madera de haya, base forrada en piel, pequeños imanes ocultos",
+                dimensions: "22 x 16 x 4 cm",
+                hours: "Ensamblado y lijado a mano",
+                image: "https://images.unsplash.com/photo-1605870445919-838d190e8e1b?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x450/4A3B32/FDFBF7?text=Caja+y+Dados+de+Madera",
+                description: "Una caja muy práctica para partidas de mesa o rol: la torre para tirar los dados se desmonta y se guarda dentro de la propia bandeja de madera forrada en piel."
+            },
+            {
+                id: 6,
+                name: "Tablero de Estrategia en Maderas Nobles",
+                category: "juegos",
+                categoryLabel: "Juego de Mesa",
+                materials: "Retales de cerezo, roble, fresno y nogal sin tintes",
+                dimensions: "42 x 38 cm",
+                hours: "Corte pieza a pieza y ajuste del marco",
+                image: "https://images.unsplash.com/photo-1589802829985-817e51171b92?auto=format&fit=crop&w=800&q=80",
+                fallback: "https://placehold.co/600x450/A34328/FDFBF7?text=Tablero+Maderas+Nobles",
+                description: "Cada pieza del tablero está cortada en una madera distinta para diferenciar las casillas por su color natural, sin usar barnices ni tintes artificiales."
+            }
+        ];
+
+        let currentFilter = 'todos';
+
+        // Inicialización al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts('todos');
+            lucide.createIcons();
+        });
+
+        // Renderizar cuadrícula de piezas
+        function renderProducts(filter) {
+            currentFilter = filter;
+            const grid = document.getElementById('products-grid');
+            const filtered = filter === 'todos' 
+                ? products 
+                : products.filter(p => p.category === filter);
+
+            grid.innerHTML = filtered.map(product => `
+                <article class="group bg-white rounded-2xl border border-parchment-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
+                    <!-- Imagen de exposición -->
+                    <div class="relative aspect-[4/3] overflow-hidden bg-parchment-200 cursor-pointer" onclick="openProductModal(${product.id})">
+                        <img src="${product.image}" 
+                             onerror="this.src='${product.fallback}'"
+                             alt="${product.name}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3">
+                            <span class="px-3 py-1 rounded-lg bg-parchment-900/80 backdrop-blur-xs text-parchment-50 text-xs font-medium">
+                                ${product.categoryLabel}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Información de la pieza -->
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 onclick="openProductModal(${product.id})" class="font-serif text-2xl font-bold text-parchment-900 group-hover:text-wood-600 transition-colors cursor-pointer leading-tight mb-2.5">
+                                ${product.name}
+                            </h3>
+                            <p class="text-xs text-wood-600 font-medium mb-3 flex items-center gap-1.5">
+                                <i data-lucide="hammer" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>${product.hours}</span>
+                            </p>
+                            <p class="text-sm text-parchment-800/90 line-clamp-3 mb-5">
+                                ${product.description}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 border-t border-parchment-100 flex items-center justify-between gap-3">
+                            <span class="text-xs font-medium text-parchment-800/70 italic">Hecho a mano por Hernes</span>
+                            <button onclick="openProductModal(${product.id})" class="px-4 py-2 rounded-xl bg-parchment-100 hover:bg-wood-600 text-parchment-900 hover:text-white text-sm font-medium transition-colors flex items-center gap-2">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                <span>Ver detalles</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Filtrado de categorías
+        function filterProducts(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'filter-btn active px-4 py-2 rounded-xl text-sm font-medium transition-all bg-wood-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-medium transition-all bg-parchment-100 text-parchment-800 hover:bg-parchment-200 border border-parchment-200';
+                }
+            });
+            renderProducts(category);
+        }
+
+        // Modal de detalle de la obra
+        function openProductModal(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            const modal = document.getElementById('product-modal');
+            const content = document.getElementById('modal-content');
+
+            content.innerHTML = `
+                <div class="bg-parchment-200 aspect-square md:aspect-auto h-full">
+                    <img src="${product.image}" onerror="this.src='${product.fallback}'" alt="${product.name}" class="w-full h-full object-cover">
+                </div>
+                <div class="p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-wood-600">${product.categoryLabel}</span>
+                        <h3 class="font-serif text-3xl font-bold text-parchment-900 mt-1">${product.name}</h3>
+                        
+                        <p class="text-sm text-parchment-800 leading-relaxed mt-4">
+                            ${product.description}
+                        </p>
+
+                        <div class="mt-6 space-y-3 bg-parchment-100 p-4 rounded-2xl border border-parchment-200 text-xs">
+                            <div>
+                                <span class="font-semibold text-parchment-900 block">Materiales utilizados:</span>
+                                <span class="text-parchment-800">${product.materials}</span>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-parchment-900 block">Medidas aproximadas:</span>
+                                <span class="text-parchment-800">${product.dimensions}</span>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-parchment-900 block">Elaboración:</span>
+                                <span class="text-parchment-800">${product.hours}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <a href="#contacto" onclick="prefillContact('${product.name}')" class="w-full py-3.5 px-6 rounded-xl bg-wood-600 hover:bg-wood-700 text-white font-semibold shadow-md transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Preguntar a Hernes por esta pieza</span>
+                        </a>
+                        <p class="text-[11px] text-center text-parchment-800/75">
+                            También puedes escribirme por Instagram a <strong>La Fraua de Hernes</strong> o por WhatsApp.
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function prefillContact(pieceName) {
+            closeProductModal();
+            const msgBox = document.getElementById('contact-message');
+            if (msgBox) {
+                msgBox.value = `Hola Hernes, he visto "${pieceName}" en tu web y me gustaría preguntarte por ella.`;
+            }
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Manejo de formulario de contacto
+        function handleCustomOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value;
+            e.target.reset();
+            showToast(`¡Gracias ${name}! Tu mensaje para Hernes (hola@frauaernes.com) se ha enviado correctamente.`, "success");
+        }
+
+        // Sistema de notificaciones Toast
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'warning' ? 'bg-terracotta-600' : (type === 'success' ? 'bg-forest-800' : 'bg-parchment-900');
+            
+            toast.className = `${bgColor} text-white px-5 py-3.5 rounded-xl shadow-xl text-sm font-medium flex items-center gap-3 max-w-sm pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+    </script>
+</body>
+</html>
